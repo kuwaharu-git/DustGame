@@ -3,14 +3,14 @@
 進捗は実際の動作確認後にチェック。実装と検証を分け、失敗・未確認を記録する。
 
 ## P0 — 準備
-- [ ] UE Third Person / None / Blueprintプロジェクト新規作成、PIE確認
-- [ ] スターター配置、Git初期化、初回コミット、MCP導入・接続診断
-- [ ] 使えるMCP機能の読み取り・テストアセット検証、OFPA設定とGit確認
-- [ ] L_TestRoomとContent/DustGameの必要フォルダを作成
+- [x] UE Third Person / None / Blueprintプロジェクト新規作成、PIE確認
+- [x] スターター配置、Git初期化、初回コミット、MCP導入・接続診断
+- [x] 使えるMCP機能の読み取り・テストアセット検証、OFPA設定とGit確認
+- [x] L_TestRoomとContent/DustGameの必要フォルダを作成
 
 ## P1 — プレイヤーとテスト環境
-- [ ] BP_DustCharacterを複製・仮Mesh/カメラ・移動・ジャンプ無効化
-- [ ] BP_DustGameModeとレベル設定、PlayerStart
+- [x] BP_DustCharacterを複製・仮Mesh/カメラ・移動・ジャンプ無効化
+- [ ] BP_DustGameModeとレベル設定、PlayerStart（GameMode適用とプレイヤー出現を確認。PlayerStartの配置は未確認）
 - [ ] HP/ダメージ/回復/死亡通知の単体確認（仮Print String）
 
 ## P2 — 掃除機
@@ -37,4 +37,10 @@
 ## 変更記録
 | 日付 | タスク | 変更アセット | コンパイル/PIE結果 | 未検証・次の作業 |
 |---|---|---|---|---|
-| 未着手 | P0 | — | 未検証 | UEプロジェクト作成 |
+| 2026-12-01 | P0 準備確認 | — | コンパイル・PIE未実施。既存ログでUE 5.7.4と`Lvl_ThirdPerson`のWorld Partition初期化を確認 | テンプレートと初回コミットを確認。外部Actor 65件・外部Object 2件を追跡済み。Git index 264件の最大は20.03 MiB。UE MCPは未登録。次はテンプレートのPIEと入力設定確認、MCP導入判断、`L_TestRoom`の準備。 |
+| 2026-12-01 | P0 MCP接続確認 | — | UE 5.7.4とue-mcp 1.4.15のローカル接続を確認。`Lvl_ThirdPerson`、キャラクターとコントローラのEvent Graph、`IMC_Default`と`IMC_MouseLook`を読み取り。PIE・コンパイル未実施。 | このチャットの内蔵ツール一覧には未反映。次はテンプレートのPIEとテスト用アセットでの編集・保存検証。 |
+| 2026-12-01 | P0 テストレベル作成 | `Content/DustGame/L_TestRoom.umap` | レベルの保存を確認。キャラクターBlueprintは作成報告あり、保存ファイルは未確認。PIE・コンパイル結果は未確認。 | Blueprintを保存して親クラスと移動・視点入力の引き継ぎを確認する。次に `L_TestRoom` で操作を検証する。 |
+| 2026-12-01 | P1 キャラクター複製の確認 | `Content/DustGame/BP_DustCharacter.umap` | 同名のレベルと外部パッケージを確認。キャラクターBlueprintの保存ファイルとコンパイル・PIE結果は未確認。 | Content Browserで同名レベルを改名し、`BP_ThirdPersonCharacter` を複製・コンパイルして保存する。 |
+| 2026-12-01 | P1 キャラクターBlueprint保存確認 | `Content/DustGame/BP_DustCharacter.uasset` | 保存ファイルとEditorログのBlueprint生成クラスを確認。コンパイル・PIE結果は未確認。 | `L_TestRoom` に `BP_DustGameMode` を適用し、移動と視点をPIEで確認する。旧同名レベルの `.umap` は見つからず、外部パッケージは残存。 |
+| 2026-12-01 | P1 GameMode設定・仮メッシュ | `BP_DustGameMode`、`L_TestRoom`、`BP_DustCharacter` | Editorログで `BP_DustCharacter` のコンパイル実行と、`L_TestRoom` が `BP_DustGameMode_C` でPIEを開始したことを確認。箱への変更はユーザー報告。 | 箱の出現、WASD移動、マウス視点を目視確認する。ジャンプ無効化後にT01を実施する。 |
+| 2026-12-01 | P1 基本操作の確認（T01） | `BP_DustCharacter`、`BP_DustGameMode`、`L_TestRoom` | `L_TestRoom` で箱の出現、WASD移動、マウス視点、Spaceでジャンプしないことをユーザーが確認。EditorログでBlueprintのコンパイル実行とPIE起動を確認。 | 次はプレイヤー単体でHPの増減、上下限、死亡通知を確認する。 |

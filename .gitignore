@@ -60,3 +60,4 @@ __pycache__/
 # Intentionally retain built lighting data if generated for a map.
 !*_BuiltData.uasset
 # Do not ignore Content/__ExternalActors__ or __ExternalObjects__ (OFPA).
+ue-mcp.local.yml
