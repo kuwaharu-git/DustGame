@@ -1,0 +1,13 @@
+# No Git LFS filters by default. UE packages are binary.
+*.uasset binary
+*.umap binary
+*.ubulk binary
+*.uexp binary
+*.uptnl binary
+*.blend binary
+*.fbx binary
+*.md text eol=lf
+*.py text eol=lf
+*.ini text
+*.uproject text
+*.uplugin text

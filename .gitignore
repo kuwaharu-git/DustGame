@@ -1,0 +1,62 @@
+# Based on github/gitignore UnrealEngine.gitignore (CC0-1.0)
+# https://github.com/github/gitignore/blob/main/UnrealEngine.gitignore
+.vs/
+*.slo
+*.lo
+*.o
+*.obj
+*.gch
+*.pch
+*.so
+*.dylib
+*.dll
+*.mod
+*.lai
+*.la
+*.a
+*.lib
+*.exe
+*.out
+*.app
+*.ipa
+*.xcodeproj
+*.xcworkspace
+*.sln
+*.slnx
+*.suo
+*.opensdf
+*.sdf
+*.VC.db
+*.VC.opendb
+.vsconfig
+SourceArt/**/*.png
+SourceArt/**/*.tga
+Binaries/*
+Plugins/**/Binaries/*
+Build/*
+!Build/*/
+Build/*/**
+!Build/*/PakBlacklist*.txt
+!Build/**/*.ico
+*_BuiltData.uasset
+Saved/*
+Intermediate/*
+Plugins/**/Intermediate/*
+DerivedDataCache/*
+
+# DustGame additions: OS, local configuration and caches
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+__pycache__/
+.env
+.env.*
+!.env.example
+.codex/config.local.toml
+# Source art is valuable if it is authored for the project.
+!SourceArt/**/*.png
+!SourceArt/**/*.tga
+# Intentionally retain built lighting data if generated for a map.
+!*_BuiltData.uasset
+# Do not ignore Content/__ExternalActors__ or __ExternalObjects__ (OFPA).
