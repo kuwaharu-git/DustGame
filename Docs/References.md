@@ -9,4 +9,4 @@
 - [Codex repo-local Skills](https://developers.openai.com/blog/skills-agents-sdk)
 - [UE-MCP (第三者OSS)](https://github.com/db-lyon/ue-mcp)
 
-教材リンクは `GameDesign.md` 第7章を参照。公式ドキュメントの表示バージョンを5.7へ切り替え、実際のエディタと照合すること。MCPは機能・互換性・セットアップ方法を利用時点で確認する。
+教材リンクは `GameDesign.md` の「参考教材」を参照。公式ドキュメントの表示バージョンを5.7へ切り替え、実際のエディタと照合すること。MCPは機能・互換性・セットアップ方法を利用時点で確認する。

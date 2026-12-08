@@ -1,26 +1,28 @@
 # アーキテクチャ
 
-`GameDesign.md` の基本構成を維持した実装提案。レベル内の BP_GameManager 1個がゲーム進行を管理し、GameModeはクラス設定、GameInstanceは起動中のベスト記録を担当。
+`GameDesign.md` の仕様に沿ったBlueprint構成。レベルに置く `BP_GameManager` 1個がゲーム進行を管理する。
 
 ```mermaid
 flowchart TD
   GM[BP_DustGameMode] --> P[BP_DustCharacter]
-  M[BP_GameManager] --> P
-  M --> GI[BP_GameInstance]
-  V[BP_RobotVacuum] -->|Apply Damage| P
-  I[BP_DustPickup] -->|Heal| P
-  P -->|Spawn Actor| I
-  P -->|OnHealthChanged / OnPlayerDied| M
-  M -->|HUD update| H[WBP_GameHUD]
-  M --> O[WBP_GameOver]
-  M --> T[WBP_Title / WBP_Pause]
+  I[BP_DustPickup] -->|回収を通知| P
+  V[BP_RobotVacuum] -->|吸引ヒット| P
+  P -->|死亡通知・プレイ記録| M[BP_GameManager]
+  M -->|開始・停止・難易度設定| V
+  M -->|出現・停止・出現間隔| S[BP_DustSpawner]
+  S -->|生成| I
+  M -->|最高生存時間を更新| GI[BP_GameInstance]
+  M -->|生存時間・最終結果| W[HUD・リザルト]
+  P -->|成長・収集の更新通知| W
 ```
 
-- GameManagerはプレイヤー参照を開始時に取得・保持し、Dispatcherに一度だけBind。HUDは初期値を取得してから変更通知を購読する（実装はManager経由でも直接購読でもよいが重複不可）。
-- プレイ開始前は計時・敵の移動と吸引を開始しない。ゲーム終了時に停止する。ポーズ・再開は同じ状態管理を経由する。
-- レベルはまず `L_TestRoom`（テスト用）で試し、最終的に `L_Room`。タイトルは同じレベル内Widget方式を暫定採用。リスタートはOpen Levelでレベル状態を作り直す。
-- 敵の検知・吸引は内外のOverlapを個別管理。吸引範囲の状態を優先し、タイマーや移動要求を重複発行しない。
-- 参照は明示的に注入するか、開始時に取得してキャッシュ。毎フレーム検索しない。
+- `BP_DustCharacter` が成長レベル、成長進捗、無敵、死亡を管理し、吸引の結果と回収を一元処理する。
+- `BP_RobotVacuum` が巡回・追跡・吸引を管理する。清掃モードは難易度の表示・設定に使い、巡回・追跡・吸引の状態とは別のEnumにする。
+- `BP_GameManager` はレベル内参照を保持し、死亡通知を一度だけ購読する。生存時間から現在の難易度を選び、変更時だけ掃除機とスポナーに通知する。ゲーム終了時は全体のタイマーを止め、リザルト用の値を確定する。
+- `BP_DustSpawner` は出現場所と個数を管理し、受け取った間隔でほこりを生成する。`BP_DustPickup` は1個の回収処理を担当する。
+- `BP_DustGameMode` は使用するPawn・Controllerを指定する。`BP_GameInstance` は起動中の最高生存時間を保持する。HUDとリザルトは通知や確定済みの値を表示する。
+- タイトル中はタイマー、敵移動、ほこりの出現を待機させる。再挑戦は同じレベルの読み直しで初期化する。プレイ中の参照は開始時に取得し、レベル検索を毎フレーム行わない。
 
 ## コンテンツ命名
+
 `BP_` Blueprint、`WBP_` Widget、`E_` Enum、`IA_` Input Action、`IMC_` Mapping Context、`SM_` Static Mesh、`M_` Material、`MI_` Material Instance、`L_` Level。
