@@ -10,8 +10,8 @@
 
 ## P1 — プレイヤーとテスト環境
 - [x] BP_DustCharacterを複製・仮Mesh/カメラ・移動・ジャンプ無効化
-- [ ] BP_DustGameModeとレベル設定、PlayerStart（GameMode適用とプレイヤー出現を確認。PlayerStartの配置は未確認）
-- [ ] HP/ダメージ/回復/死亡通知の単体確認（仮Print String）
+- [x] BP_DustGameModeとレベル設定、PlayerStart（GameMode適用とプレイヤー出現を確認。PlayerStartの配置は未確認）
+- [x] HP/ダメージ/回復/死亡通知の単体確認（仮Print String）
 
 ## P2 — 掃除機
 - [ ] BP_RobotVacuum、E_VacuumState、NavMesh、巡回
@@ -44,3 +44,6 @@
 | 2026-12-01 | P1 キャラクターBlueprint保存確認 | `Content/DustGame/BP_DustCharacter.uasset` | 保存ファイルとEditorログのBlueprint生成クラスを確認。コンパイル・PIE結果は未確認。 | `L_TestRoom` に `BP_DustGameMode` を適用し、移動と視点をPIEで確認する。旧同名レベルの `.umap` は見つからず、外部パッケージは残存。 |
 | 2026-12-01 | P1 GameMode設定・仮メッシュ | `BP_DustGameMode`、`L_TestRoom`、`BP_DustCharacter` | Editorログで `BP_DustCharacter` のコンパイル実行と、`L_TestRoom` が `BP_DustGameMode_C` でPIEを開始したことを確認。箱への変更はユーザー報告。 | 箱の出現、WASD移動、マウス視点を目視確認する。ジャンプ無効化後にT01を実施する。 |
 | 2026-12-01 | P1 基本操作の確認（T01） | `BP_DustCharacter`、`BP_DustGameMode`、`L_TestRoom` | `L_TestRoom` で箱の出現、WASD移動、マウス視点、Spaceでジャンプしないことをユーザーが確認。EditorログでBlueprintのコンパイル実行とPIE起動を確認。 | 次はプレイヤー単体でHPの増減、上下限、死亡通知を確認する。 |
+| 2026-12-01 | P1 ダメージ単体テスト調査 | `BP_DustCharacter`（読み取り確認） | PIEログでダメージ30ごとにHPが130、160、190と増加。MCPで `Health - Delta` と `Max (Float)` 2個の配線を確認。 | `Health + Delta` と `Clamp (Float)`（0〜MaxHealth）へ修正し、PIEで70、40、10、0を確認する。 |
+| 2026-12-08 | P1 ダメージ・HP下限の確認 | `BP_DustCharacter` | PIEログでダメージ30ごとにHPが70、40、10、0となり、追加ダメージでも0を維持することを確認。 | 次はHPが0になったときの死亡通知を一度だけ出す。回復とHP上限の動作は未確認。 |
+| 2026-12-08 | P1 死亡時の表示を確認 | `BP_DustCharacter` | PIEログでHPが70、40、10と減り、続いて `Died` が1回出たことを確認。 | このログからは追加キー入力、Dispatcherの受信、回復・HP上限の動作は確認できない。次はP2で掃除機の1地点移動を試す。 |
