@@ -7,8 +7,8 @@
 | 必須 | SM_DustPickup | 小球 | ステージ内で回収するほこり |
 | 必須 | L_TestRoom | Cube/Plane | 衝突・NavMesh・AIの試験 |
 | 必須 | L_Room | ブロックアウト | 床、壁、家具、逃走経路 |
-| 必須 | WBP_GameHUD | UMG標準 | 経過時間、成長レベルの表示候補 |
-| 必須 | WBP_Title / WBP_GameOver | UMG標準 | 開始、6項目のリザルト、再挑戦 |
+| 必須 | WBP_GameHUD | UMG標準 | 経過時間、ほこり残量の表示候補 |
+| 必須 | WBP_Title / WBP_GameOver | UMG標準 | 開始、リザルト、再挑戦 |
 | 仕上げ | SM_Sofa/Table/Shelf | Cube | 家具・障害物 |
 | 仕上げ | M_Dust / M_Vacuum / M_Floor | 単色 | マテリアル |
 | 追加 | SFX / VFX | なし | 吸引・回収演出 |

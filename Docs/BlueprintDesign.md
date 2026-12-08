@@ -6,40 +6,37 @@
 
 | 対象 | 実装済みとして読み取れた内容 | 変更点 |
 |---|---|---|
-| `BP_DustCharacter` | 移動・視点、`Health/MaxHealth = 100`、`AnyDamage → ApplyHealthDelta`、`IsDead`、死亡Dispatcher `CallOnPlayerDied`、デバッグキー入力 | 数値HPを成長レベルに切り替える。死亡通知と既存の移動・視点を再利用 |
-| `BP_RobotVacuum`、`E_VacuumState` | 巡回、外側の検知と追跡、離脱時の巡回復帰、内側の吸引で停止、`SuctionTick` による1秒ごとの10ダメージ | 吸引タイマーは残し、1回の有効ヒットで1段階低下させる。難易度適用と停止の入口を追加 |
-| `L_TestRoom`、`BP_DustGameMode` | テスト部屋、NavMesh、掃除機1体と巡回地点、プレイヤーを操作できる構成 | テスト用のGameManager、設置ほこり、出現地点を順に追加 |
-| 今後のアセット | GameManager、ほこりアイテム、難易度設定、HUD、リザルトに相当するアセットは `Content/DustGame` に未作成 | 新規作成 |
+| `BP_DustCharacter` | 移動・視点、`Health/MaxHealth = 100`、`AnyDamage → ApplyHealthDelta`、`IsDead`、死亡Dispatcher `CallOnPlayerDied`、デバッグキー入力 | 既存の数値HP処理に回復をつなぎ、現在のHPを見た目に反映する |
+| `BP_RobotVacuum`、`E_VacuumState` | 巡回・追跡・吸引、`SuctionTick` による1秒ごとの10ダメージ、死亡後の巡回復帰 | 現在の吸引を再利用し、今後は段階別の難易度設定を受け取る |
+| `L_TestRoom`、`BP_DustGameMode`、`BP_GameManager` | NavMeshと巡回地点、計時・死亡時の確定、Rキーの再挑戦 | 設置ほこり、出現地点、難易度設定を順に追加 |
+| 今後のアセット | ほこりアイテム、難易度設定、HUD、リザルト | 新規作成 |
 
-Editorで確認した `Max Walk Speed` のクラス既定値はプレイヤー600、掃除機200 cm/s。新仕様の初期値300、210 cm/sは実装時に設定する。旧PIEログには連続ダメージの試験後、`Died` の後にも `Player Detected` が出た記録がある。全体終了時に敵の行動と新規タイマーを止める入口が必要。
+Editorで確認した `Max Walk Speed` のクラス既定値はプレイヤー600、掃除機200 cm/s。難易度実装時に仕様の初期値300、210 cm/sを適用する。
 
 ## 実装する順序
 
-最初に「計時とゲーム終了」の `BP_GameManager` を作る。現在の数値HPと既存の死亡Dispatcherを使い、PIEで生存時間が増え、死亡時に最終タイムが一度だけ確定することを確認する。次に敵の停止・再挑戦、成長レベルと吸引、回収、難易度と出現、UIの順に進める。
+計時・死亡時の確定・巡回復帰・Rキー再挑戦は確認済み。次はほこりの回収とHP回復を1個で試す。続けて見た目の大きさ、難易度と出現、UIの順に進める。
 
-## 吸引1回と成長レベルをつなぐ
+## 吸引とHP
 
-- `BP_DustCharacter` に `GrowthLevel`（Integer、1）、`MaxGrowthLevel`（Integer、暫定4）、`IsInvulnerable`（Boolean、False）、`InvulnerabilityDuration`（Float、調整値）を追加する。既存の `IsDead` を使う。
-- 吸引ヒットの入口を `ReceiveSuctionHit` に集約する。掃除機からの既存の通知経路を活用し、`AnyDamage` を使う場合は吸引とデバッグの入口が1回ずつ同じ処理へ届くようにする。旧 `Health` と `GrowthLevel` を同時に減らす経路は作らない。
-- 死亡中・無敵中は処理を終了する。Lv.2以上なら1段階低下し、生還回数を1増やして無敵タイマーを開始する。Lv.1なら `IsDead` をTrueにして既存の死亡Dispatcherを1回呼ぶ。
-- `SuctionTick` は1本に維持し、吸引範囲から出た場合と死亡時に止める。無敵中の無視はプレイヤー側で行う。連続滞在中に無敵が終わった場合の扱いは仕様確認に合わせて設定する。
-- 両者の初期 `Max Walk Speed` をプレイヤー300、掃除機210 cm/sにする。吸引処理とは独立に調整できるようにする。
-- 最初のテストはLv.2から開始し、有効ヒットでLv.1、無敵中は同じレベル、次の有効ヒットで死亡通知1回を確認する。
+- 既存の `SuctionTick → Apply Damage → AnyDamage → ApplyHealthDelta` を再利用する。吸引の仮値は1秒に10。吸引範囲から出たときと死亡時にタイマーを解除する。
+- `ApplyHealthDelta` がHPを0から `MaxHealth` の範囲に収める。0で既存の `IsDead` を有効にし、死亡Dispatcherを一度だけ呼ぶ。
 
 ## 回収と成長
 
-- `BP_DustPickup` は `Static Mesh + Sphere Collision`。プレイヤーの接触時に回収済みフラグとCollisionを先に更新し、`CollectDust(Amount: Integer)` を呼んで自身を消す。死亡後やゲーム終了後は回収を受け付けない。
-- プレイヤーに `TotalDustCollected`、`GrowthProgress`、`HighestGrowthLevel`、`SuctionSurvivalCount`（Integer）を持たせる。累計収集数と次の成長までの進捗を別に管理する。
-- レベル別の必要数と表示スケールはBlueprintの既定値で編集できるようにする。成長・縮小時は表示用メッシュのスケールを更新し、`CapsuleComponent` と歩行速度は固定する。
-- まずレベルに手置きしたアイテムで検証し、スポナーは難易度の実装と合わせて追加する。
+- `BP_DustPickup` は `Static Mesh + Sphere Collision`。接触相手が生存中のプレイヤーなら回収済みフラグとCollisionを先に更新し、`CollectDust(Amount: Float)` を呼んで自身を消す。回復量はエディタで変更できるようにする。
+- `CollectDust` は `ApplyHealthDelta` に正の値を渡す。リザルト用の `TotalDustCollected`（Integer）は回収した個数を記録する。現在のHPは増減するため、累計収集数は別に持つ。
+- HP連動用の表示コンポーネントは `DustMesh`。基準の箱は一辺40 cm（100 cmのCubeにスケール0.4）、カプセル半径20・半高24 cm、カメラアーム180 cm。箱の基準位置は相対Z=-4 cmで、底をカプセルの底に合わせる。回収・検知・吸引も再確認する。
+- `UpdateDustAppearance` が開始時とHP更新時に表示用の `DustMesh` を調整する。HP 0〜`MaxHealth` を `MinDustMeshScale` 0.2〜`MaxDustMeshScale` 0.4に対応させ、箱の底をカプセルの底に合わせる。スケールの上下限はエディタで調整できる。カプセルと歩行速度は固定する。
+- まずレベルに手置きしたアイテム1個で、ダメージを受けてから回収するとHPが増えること、HP上限、二重回収防止を確認する。スポナーは難易度と合わせて追加する。
 
 ## 計時とゲーム終了
 
 - `BP_GameManager`（Actor）と `E_GameState`（Title / Playing / Pause / GameOver）を作る。テストでは `BeginPlay` から `StartGame` を呼び、UI追加後は開始操作から呼ぶ。
 - `StartGame` は `StartTime` を記録し、既存の死亡Dispatcherを一度だけ購読する。タイマーでゲーム内時刻との差を `SurvivalTime` に反映し、`OnTimeChanged` で通知する。
-- 死亡通知を受けた `FinishGame` は `Playing` のときだけ実行する。最終時間とプレイ記録を確定し、敵の `StopGameplay`、プレイヤー入力、成長の無敵タイマー、スポナー、計時を停止する。
-- `StopGameplay` は最初に `bActive = False`、次に巡回・吸引タイマーを解除し、AI移動を止める。Overlap、Timer、AI移動の完了処理の入口で `bActive` を確認する。再挑戦ではレベルを読み直す。
-- 吸引で死亡通知が発火すると、ダメージ処理から戻る前に掃除機を停止する場合がある。その後の処理が対象を参照する場合は、稼働状態と参照の有効性を再確認する。
+- 死亡通知を受けた `FinishGame` は `Playing` のときだけ実行する。最終時間とプレイ記録を確定し、プレイヤー入力、スポナー、計時を停止する。掃除機には `EndPlayerInteraction` を通知する。
+- `EndPlayerInteraction` は最初に再検知・再吸引を無効にし、`SuctionTick` を解除して追跡対象をクリアする。追跡中・吸引中なら既存の `ResumePatrol` を使って巡回へ戻す。すでに巡回中なら現在の巡回を続ける。リザルト中もワールドは動かし、再挑戦でレベルを読み直す。
+- 吸引で死亡通知が発火すると、ダメージ処理から戻る前に追跡対象がクリアされる場合がある。その後の処理が対象を参照する場合は、プレイヤーへの反応が有効かと参照の有効性を再確認する。
 
 ## 難易度と出現
 
@@ -52,4 +49,4 @@ Editorで確認した `Max Walk Speed` のクラス既定値はプレイヤー60
 
 ## HUD・リザルト
 
-`WBP_GameHUD` は経過時間を表示する。`WBP_GameOver` に最終生存時間、最高生存時間、累計収集数、最大到達レベル、吸引生還回数、到達した清掃モードを渡す。`BP_GameInstance` は最高生存時間だけを比較・更新する。
+`WBP_GameHUD` は経過時間を表示する。HPも表示候補とする。`WBP_GameOver` に最終生存時間、最高生存時間、累計収集数、吸引生還回数、到達した清掃モードを渡す。最高到達HPの表示と吸引生還回数の数え方は仕様確認事項。`BP_GameInstance` は最高生存時間だけを比較・更新する。
